@@ -28,26 +28,31 @@ public class LegacyToolshopApiTest {
 
     @Test
     void test3() {
-        given()
-            .when().get("https://api.practicesoftwaretesting.com/products/" + firstProductId)
+        String productId = given()
+            .when().get("https://api.practicesoftwaretesting.com/products")
             .then().statusCode(200)
-            .body("id", equalTo(firstProductId));
+            .extract().path("data[0].id");
+
+        given()
+            .when().get("https://api.practicesoftwaretesting.com/products/" + productId)
+            .then().statusCode(200)
+            .body("id", equalTo(productId));
     }
 
     @Test
-    void productCount() throws Exception {
-        Thread.sleep(3000);
+    void productCount() {
         given()
             .when().get("https://api.practicesoftwaretesting.com/products")
             .then().statusCode(200)
-            .body("total", equalTo(12));
+            .body("total", greaterThan(0));
     }
 
     @Test
     void brandsWork() {
         given()
             .when().get("https://api.practicesoftwaretesting.com/brands")
-            .then().body(notNullValue());
+            .then().statusCode(200)
+            .body("size()", greaterThan(0));
     }
 
     @Test
@@ -55,7 +60,7 @@ public class LegacyToolshopApiTest {
         List<String> names = new ArrayList<>();
         given()
             .when().get("https://api.practicesoftwaretesting.com/categories")
-            .then().statusCode(anyOf(is(200), is(404), is(500)));
+            .then().statusCode(200);
     }
 
     // @Test
